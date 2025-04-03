@@ -1,7 +1,8 @@
 use indoc::indoc;
-use yaguara::parser::parse_yaguara;
+use yaguara::parser::{ parse_yaguara, parse_expression };
+use yaguara::dsl::Expr;
 
-const program: &str = indoc! {
+const PROGRAM: &str = indoc! {
     "
     attribute STR Int
     attribute CON Int
@@ -18,6 +19,12 @@ const program: &str = indoc! {
 };
 
 #[test]
+fn test_parse_expression() {
+    let output = parse_expression("attribute STR Int").unwrap();
+    assert_eq!(output, Expr::Attribute("STR".to_string(), "Int".to_string()));
+}
+
+#[test]
 fn test_parsing() {
-    parse_yaguara(program).unwrap();
+    parse_yaguara(PROGRAM).unwrap();
 }

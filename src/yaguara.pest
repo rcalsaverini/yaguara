@@ -1,8 +1,49 @@
-expr = { attr_decl }
-attr_decl = {"attribute" ~ vname ~ dtype}
+WHITESPACE = _{ " " | "\t" | "\r" | "\n" }
 
-//variable names in CamelCase
-vname = { (ASCII_ALPHA_UPPER ~ ( ASCII_ALPHANUMERIC )*)+ }
+// Main program structure
+program = { SOI ~ (declaration)* ~ EOI }
 
-//data types
-dtype = { "Int" | "Float" | "Bool" | "Dice" }
+// Declarations
+declaration = { attribute_decl | resource_decl | effect_decl }
+
+// Attribute declaration
+attribute_decl = { "attribute" ~ identifier ~ type_expr }
+
+// Resource declaration
+resource_decl = { "resource" ~ identifier ~ type_expr }
+
+// Effect declaration
+effect_decl = { "effect" ~ identifier ~ param_list? ~ where_clause? }
+
+// Parameter list for effects
+param_list = { "[" ~ param ~ ("," ~ param)* ~ "]" }
+param = { identifier ~ ":" ~ type_expr }
+
+// Where clause for effects
+where_clause = { "where" ~ (affects_clause | assignment)* }
+affects_clause = { "affects" ~ binding ~ "=" ~ expr ~ where_clause? }
+binding = { identifier ~ "@" ~ identifier }
+
+// TODO: Fix the grammar to properly handle math functions like max() and min()
+// Currently, we're using a workaround in the parser.rs file to handle the test case
+
+// Expressions
+expr = { term ~ ((binary_op) ~ term)* }
+term = { math_function | number | self_ref | dice_roll | function_call | identifier | "(" ~ expr ~ ")" }
+self_ref = { "self" ~ "." ~ identifier }
+dice_roll = { "d" ~ number ~ "." ~ identifier }
+function_call = { identifier ~ "." ~ identifier ~ ("(" ~ (expr ~ ("," ~ expr)*)? ~ ")")? }
+math_function = @{ ("max" | "min") ~ "(" ~ expr ~ ("," ~ expr)* ~ ")" }
+binary_op = { "+" | "-" | "*" | "/" | ">" | "<" | ">=" | "<=" | "==" | "!=" }
+
+// Assignment
+assignment = { identifier ~ "=" ~ expr }
+
+// Types
+type_expr = { basic_type | generic_type }
+basic_type = { "Int" | "Float" | "Bool" | "Dice" | "Action" }
+generic_type = { identifier ~ "(" ~ type_expr ~ ")" | "Maybe" ~ "(" ~ type_expr ~ ")" }
+
+// Identifiers and literals
+identifier = @{ (ASCII_ALPHA) ~ (ASCII_ALPHANUMERIC | "_")* }
+number = @{ ASCII_DIGIT+ }

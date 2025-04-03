@@ -1,0 +1,31 @@
+attribute STR Int 
+
+attribute Concentration Bool
+
+attribute DamageDice Dice
+
+resource HitPoints Int
+
+effect Damage[amount: Int] where
+    affects HitPoints
+        action hp = hp - amount
+    
+    affects Concentration
+        action conc = (roll > diff) where
+            roll = d20.roll + self.attributes.CON.value
+            diff = max(amount / 2, 10)
+
+action MeleeAttack[w: Weapon, t: Entity] where
+    call t.Damage[amount=w.DamageDice.roll()]
+
+
+entity Weapon:
+    attribute DamageDice Dice
+    
+entity Creature:
+    attribute STR
+    attribute DEX
+    resource HitPoints
+
+entity Caster: Creature:
+    attribute Concentration

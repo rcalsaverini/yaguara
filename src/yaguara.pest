@@ -1,0 +1,8 @@
+expr = { attr_decl }
+attr_decl = {"attribute" ~ vname ~ dtype}
+
+//variable names in CamelCase
+vname = { (ASCII_ALPHA_UPPER ~ ( ASCII_ALPHANUMERIC )*)+ }
+
+//data types
+dtype = { "Int" | "Float" | "Bool" | "Dice" }

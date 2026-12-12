@@ -1,97 +1,33 @@
 # Yaguara
 
-Yaguara is an abstraction for building TT-RPG systems. It contains a domain-specific language (DSL) implemented in Rust, designed for declarative specification of entities, their states, resources, and their transformations.
+A language-design experiment for declaratively describing tabletop RPG mechanics: character attributes, resources, effects and state transformations.
 
-## Features
+**Maturity: Exploration.** The project is a partial Rust parser, not a playable RPG engine.
 
-- Custom DSL grammar implemented using Pest parser
-- Support for:
-  - Attribute declarations (e.g., Strength, Dexterity, Health)
-  - Resource definitions (e.g., Hit Points, Mana, Action Points)
-  - Effect specifications with parameters (e.g., Damage, Healing, Buff/Debuff)
-  - Conditional clauses using `where` statements
-  - Type expressions
-  - Binding declarations
+## Implemented
 
-## Installation
+- A Pest grammar in [src/yaguara.pest](src/yaguara.pest).
+- Conversion of an attribute declaration to an `Expr::Attribute` node.
+- Parser tests in [tests/test_base.rs](tests/test_base.rs).
 
-Ensure you have Rust and Cargo installed, then:
+The current AST only represents attribute declarations. Other syntax is exploratory; the full-program parser contains a temporary shortcut for its combat fixture. Acceptance of that fixture is therefore not evidence of general parsing or execution.
 
-```bash
-git clone [your-repository-url]
-cd yaguara
-cargo build
+## Small example
+
+The attribute parser test uses:
+
+```rust
+use yaguara::parser::parse_expression;
+use yaguara::dsl::Expr;
+
+assert_eq!(
+    parse_expression("attribute STR Int").unwrap(),
+    Expr::Attribute("STR".to_string(), "Int".to_string())
+);
 ```
 
-## Usage
+Run `cargo test` to inspect the current parser tests.
 
-The Yaguara language supports the following syntax:
+## Intended language
 
-```yaguara
-// Attribute declarations for character stats
-attribute strength number
-attribute dexterity number
-attribute health number
-
-// Resource declarations for game mechanics
-resource hit_points number
-resource action_points number
-
-// Effect declaration for a basic attack
-effect basic_attack[attacker: entity, target: entity, weapon_damage: number] where
-    affects target@hit_points = target@hit_points - weapon_damage
-
-// Effect for a healing spell
-effect heal_spell[caster: entity, target: entity, healing_power: number] where
-    affects target@hit_points = min(
-        target@hit_points + healing_power,
-        target@health * 10
-    )
-```
-
-## Example RPG System
-
-Here's how you might define a simple combat system:
-
-```yaguara
-// Basic character attributes
-attribute strength number
-attribute dexterity number
-attribute constitution number
-
-// Derived attributes
-attribute max_health number
-attribute armor_class number
-
-// Resources
-resource current_hp number
-resource initiative number
-
-// Combat effects
-effect roll_initiative[character: entity] where
-    affects character@initiative = d20() + character@dexterity
-
-effect attack[attacker: entity, target: entity] where
-    affects target@current_hp = target@current_hp - max(
-        attacker@strength + d8(),
-        0
-    )
-```
-
-## Dependencies
-
-- [pest](https://crates.io/crates/pest) (2.6) - Parser generator
-- [pest_derive](https://crates.io/crates/pest_derive) (2.6) - Pest parser derivation
-- [indoc](https://crates.io/crates/indoc) (2) - Indented document literals
-
-## Development
-
-To run tests:
-
-```bash
-cargo test
-```
-
-## License
-
-[Your chosen license]
+Resource declarations, typed effects, conditional clauses, dice rolls and references to character state are design goals. See [the example program](docs/examples/examples.yag) and the [grammar](src/yaguara.pest). These are not claims of a completed interpreter or validated type system.

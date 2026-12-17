@@ -31,3 +31,7 @@ Run `cargo test` to inspect the current parser tests.
 ## Intended language
 
 Resource declarations, typed effects, conditional clauses, dice rolls and references to character state are design goals. See [the example program](docs/examples/examples.yag) and the [grammar](src/yaguara.pest). These are not claims of a completed interpreter or validated type system.
+
+## License
+
+The original source code, grammar and project documentation are licensed under the [Apache License 2.0](LICENSE). No rights in third-party game systems, trademarks or material are granted.
